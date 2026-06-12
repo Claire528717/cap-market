@@ -1,0 +1,141 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "合同要素识别能力 API",
+    "version": "1.0.0",
+    "description": "用于上传合同文本并识别主体、金额、期限、付款和风险条款。"
+  },
+  "servers": [
+    {
+      "url": "https://api.example.com/contract/v1"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "tenantBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "security": [
+    {
+      "tenantBearer": []
+    }
+  ],
+  "paths": {
+    "/contracts/extract": {
+      "post": {
+        "summary": "合同要素识别",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "contractText": {
+                    "type": "string",
+                    "example": "甲方委托乙方提供设备维保服务，合同金额为 120000 元..."
+                  },
+                  "options": {
+                    "type": "object",
+                    "properties": {
+                      "includeRiskClauses": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "language": {
+                        "type": "string",
+                        "enum": ["zh-CN", "en-US"],
+                        "example": "zh-CN"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "识别成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "0"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "parties": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "example": ["青岛示例科技有限公司", "海尔示例服务有限公司"]
+                        },
+                        "amount": {
+                          "type": "number",
+                          "example": 120000
+                        },
+                        "currency": {
+                          "type": "string",
+                          "example": "CNY"
+                        },
+                        "riskLevel": {
+                          "type": "string",
+                          "example": "medium"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数缺失或格式错误"
+          },
+          "401": {
+            "description": "缺少有效访问令牌"
+          },
+          "429": {
+            "description": "超过租户调用频率限制"
+          },
+          "500": {
+            "description": "能力服务内部异常"
+          }
+        }
+      }
+    },
+    "/contracts/{taskId}/result": {
+      "get": {
+        "summary": "查询识别结果",
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功"
+          },
+          "404": {
+            "description": "任务不存在"
+          }
+        }
+      }
+    }
+  }
+}
